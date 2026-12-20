@@ -83,6 +83,26 @@ export class PcmPlayer {
       const out = buffer.getChannelData(c);
       for (let i = 0; i < frames; i++) out[i] = view.getInt16((i * channels + c) * 2, true) / 32768;
     }
+    this.#scheduleBuffer(buffer);
+  }
+
+  /** Schedule already-decoded planar Float32 audio (e.g. from OpusStreamDecoder). */
+  pushFloat32Planar(channelData, sampleRate) {
+    const ctx = this.#ctx;
+    if (!ctx || ctx.state !== "running" || !channelData?.length) return;
+    const frames = channelData[0]?.length ?? 0;
+    if (frames <= 0) return;
+    const rate = sampleRate > 0 ? sampleRate : this.#format.sampleRate;
+    const buffer = ctx.createBuffer(channelData.length, frames, rate);
+    for (let c = 0; c < channelData.length; c++) {
+      buffer.getChannelData(c).set(channelData[c]);
+    }
+    this.#scheduleBuffer(buffer);
+  }
+
+  #scheduleBuffer(buffer) {
+    const ctx = this.#ctx;
+    if (!ctx || !this.#gain) return;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.connect(this.#gain);

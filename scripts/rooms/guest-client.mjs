@@ -37,11 +37,11 @@ export function isMixedContent(baseUrl) {
   }
 }
 
-export function roomWebSocketUrl(baseUrl) {
+export function roomWebSocketUrl(baseUrl, roomId) {
   const url = new URL(baseUrl);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   url.pathname = "/ws";
-  url.search = "";
+  url.search = roomId ? `?room=${encodeURIComponent(roomId)}` : "";
   return url.toString();
 }
 
@@ -65,6 +65,10 @@ export class RoomGuestClient extends EventTarget {
   room = null;
   /** What the host published for guests allowed to control Audio Forge; null while listen-only or before the first one. */
   snapshot = null;
+  /** Token sent with control.snapshot for fetching `/api/rooms/:roomId/control-icons/:uuid`. */
+  iconToken = null;
+  /** Latest audio.format payload from the host (codec, sampleRate, channels, bitrate, frameDurationMs, framing). */
+  audioFormat = null;
   /** `server.hello.features` of the rooms server (e.g. `guestForget`); empty before the first hello and for old servers. */
   features = {};
   /** True when the server restored this guest's earlier access (same session id) in its last hello. */
@@ -161,7 +165,7 @@ export class RoomGuestClient extends EventTarget {
     this.#timer = null;
     if (isMixedContent(this.#cfg.baseUrl)) {
       // The browser would silently block ws:// from a secure page: say so instead of connecting forever.
-      console.warn(`Audio Forge: the browser blocks the connection to the rooms server ${roomWebSocketUrl(this.#cfg.baseUrl)} from an HTTPS page (mixed content).`);
+      console.warn(`Audio Forge: the browser blocks the connection to the rooms server ${roomWebSocketUrl(this.#cfg.baseUrl, this.#cfg.roomId)} from an HTTPS page (mixed content).`);
       this.#wanted = false;
       this.#setStatus("error", "mixed_content");
       return;
@@ -169,7 +173,7 @@ export class RoomGuestClient extends EventTarget {
     this.#setStatus("connecting", this.#unreachable ? "unreachable" : undefined);
     let ws;
     try {
-      ws = new WebSocket(roomWebSocketUrl(this.#cfg.baseUrl));
+      ws = new WebSocket(roomWebSocketUrl(this.#cfg.baseUrl, this.#cfg.roomId));
     } catch (err) {
       this.#setStatus("error", "invalid_url");
       this.#wanted = false;
@@ -191,7 +195,11 @@ export class RoomGuestClient extends EventTarget {
     ws.addEventListener("message", (ev) => {
       if (this.#ws !== ws) return;
       if (typeof ev.data !== "string") {
-        if (joined) this.#sink.onPcm?.(new Uint8Array(ev.data));
+        if (joined) {
+          const bytes = new Uint8Array(ev.data);
+          if (this.#sink.onAudio) this.#sink.onAudio(bytes, this.audioFormat);
+          else if (this.audioFormat?.codec !== "opus") this.#sink.onPcm?.(bytes);
+        }
         return;
       }
       let msg;
@@ -281,7 +289,10 @@ export class RoomGuestClient extends EventTarget {
         else this.dispatchEvent(new Event("control"));
         break;
       case "control.snapshot":
-        this.#setSnapshot(msg.snapshot && typeof msg.snapshot === "object" ? msg.snapshot : null);
+        this.#setSnapshot(
+          msg.snapshot && typeof msg.snapshot === "object" ? msg.snapshot : null,
+          typeof msg.iconToken === "string" && msg.iconToken ? msg.iconToken : null,
+        );
         break;
       case "control.result":
         this.dispatchEvent(new CustomEvent("result", { detail: { requestId: msg.requestId, ok: msg.ok !== false, error: msg.error } }));
@@ -301,14 +312,26 @@ export class RoomGuestClient extends EventTarget {
     }
   }
 
-  #setSnapshot(snapshot) {
-    if (!snapshot && !this.snapshot) return;
+  #setSnapshot(snapshot, iconToken = null) {
+    const nextToken = snapshot ? iconToken : null;
+    if (!snapshot && !this.snapshot && this.iconToken === null) return;
     this.snapshot = snapshot;
+    this.iconToken = nextToken;
     this.dispatchEvent(new Event("control"));
   }
 
   #setFormat(f) {
     if (!f || !(f.sampleRate > 0) || !(f.channels > 0)) return;
+    const format = {
+      codec: f.codec === "opus" ? "opus" : "pcm16",
+      sampleRate: f.sampleRate,
+      channels: f.channels,
+      ...(typeof f.bitrate === "number" ? { bitrate: f.bitrate } : {}),
+      ...(typeof f.frameDurationMs === "number" ? { frameDurationMs: f.frameDurationMs } : {}),
+      ...(typeof f.framing === "string" ? { framing: f.framing } : {}),
+    };
+    this.audioFormat = format;
+    this.#sink.onAudioFormat?.(format);
     this.#sink.onFormat?.({ sampleRate: f.sampleRate, channels: f.channels });
   }
 
@@ -327,7 +350,7 @@ export class RoomGuestClient extends EventTarget {
   /** Keep retrying, but show that the server cannot be reached (and log the exact address once). */
   #markUnreachable() {
     if (!this.#wanted) return;
-    if (!this.#unreachable) console.warn(`Audio Forge: cannot reach the rooms server at ${roomWebSocketUrl(this.#cfg.baseUrl)}.`);
+    if (!this.#unreachable) console.warn(`Audio Forge: cannot reach the rooms server at ${roomWebSocketUrl(this.#cfg.baseUrl, this.#cfg.roomId)}.`);
     this.#unreachable = true;
     this.#setStatus("connecting", "unreachable");
   }
@@ -335,6 +358,7 @@ export class RoomGuestClient extends EventTarget {
   #close() {
     const ws = this.#ws;
     this.#ws = null;
+    this.audioFormat = null;
     if (!ws) return;
     try {
       ws.close();

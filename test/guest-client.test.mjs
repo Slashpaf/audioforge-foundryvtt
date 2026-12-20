@@ -42,6 +42,52 @@ const done = (c, wss) => {
 test("builds the websocket url from the room base url", () => {
   assert.equal(roomWebSocketUrl("https://eu1.rooms.audioforge.app"), "wss://eu1.rooms.audioforge.app/ws");
   assert.equal(roomWebSocketUrl("http://localhost:8080/r/abc?x=1"), "ws://localhost:8080/ws");
+  assert.equal(roomWebSocketUrl("https://eu1.rooms.audioforge.app", "R123456"), "wss://eu1.rooms.audioforge.app/ws?room=R123456");
+});
+
+test("routes opus audio.format and binary packets to onAudio without passing raw opus to onPcm", async () => {
+  let reqUrl = "";
+  const wss = await new Promise((resolve) => {
+    const s = new WebSocketServer({ port: 0, path: "/ws" }, () => resolve(s));
+    s.on("connection", (ws, req) => {
+      reqUrl = req.url ?? "";
+      ws.on("message", (raw) => {
+        const msg = JSON.parse(raw.toString());
+        if (msg.type === "guest.hello") {
+          hello(ws);
+          ws.send(JSON.stringify({
+            type: "audio.format",
+            payload: { codec: "opus", sampleRate: 48000, channels: 2, bitrate: 128000, frameDurationMs: 20, framing: "batch16" },
+          }));
+          ws.send(Buffer.from([1, 0, 1, 0, 2, 0xfc, 0xaa]));
+        }
+      });
+    });
+  });
+  const audioFormats = [];
+  const audioFrames = [];
+  const pcmCalls = [];
+  const c = new RoomGuestClient({
+    onAudioFormat: (f) => audioFormats.push(f),
+    onAudio: (bytes, f) => audioFrames.push({ bytes: [...bytes], codec: f?.codec, framing: f?.framing }),
+    onPcm: (b) => pcmCalls.push([...b]),
+  });
+  const joined = statusIs(c, "joined");
+  c.join({ baseUrl: base(wss), roomId: "RROOM99", username: "Aria" });
+  await joined;
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(reqUrl, "/ws?room=RROOM99");
+  assert.deepEqual(audioFormats, [{
+    codec: "opus",
+    sampleRate: 48000,
+    channels: 2,
+    bitrate: 128000,
+    frameDurationMs: 20,
+    framing: "batch16",
+  }]);
+  assert.deepEqual(audioFrames, [{ bytes: [1, 0, 1, 0, 2, 0xfc, 0xaa], codec: "opus", framing: "batch16" }]);
+  assert.deepEqual(pcmCalls, []);
+  done(c, wss);
 });
 
 test("joins with the foundry identity and plays binary and base64 audio", async () => {

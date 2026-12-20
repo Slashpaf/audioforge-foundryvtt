@@ -65,7 +65,9 @@ export class RemoteControlClient extends EventTarget {
   iconUrl(uuid) {
     const ref = this.#guest.roomRef;
     if (!ref) return "";
-    return `${new URL(ref.baseUrl).origin}/api/rooms/${encodeURIComponent(ref.roomId)}/control-icons/${encodeURIComponent(uuid)}`;
+    const token = this.#guest.iconToken;
+    const query = token ? `?token=${encodeURIComponent(token)}` : "";
+    return `${new URL(ref.baseUrl).origin}/api/rooms/${encodeURIComponent(ref.roomId)}/control-icons/${encodeURIComponent(uuid)}${query}`;
   }
 
   #onResult({ requestId, ok, error }) {

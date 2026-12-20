@@ -2,6 +2,7 @@ import { MODULE_ID, client } from "../settings.mjs";
 import { RemoteControlClient } from "./remote-control.mjs";
 import { notifyFailure, resetRoomSessionId, roomSessionId } from "../util.mjs";
 import { RoomGuestClient } from "./guest-client.mjs";
+import { OpusStreamDecoder } from "./opus-decoder.mjs";
 import { PcmPlayer } from "./pcm-player.mjs";
 import { buildPlayerRows, findStrangers, takeNewRejections } from "./roster.mjs";
 
@@ -41,11 +42,57 @@ class RoomSession extends EventTarget {
 
   // Player side
   #player = new PcmPlayer();
+  #opusDecoder = null;
+  #opusDecoderKey = null;
   #guest = new RoomGuestClient({
-    onFormat: (f) => this.#player.setFormat(f),
+    onAudioFormat: (f) => this.#onAudioFormat(f),
+    onAudio: (bytes, f) => this.#onAudio(bytes, f),
     onPcm: (bytes) => this.#player.push(bytes),
-    onReset: () => this.#player.reset(),
+    onReset: () => {
+      this.#opusDecoder?.reset();
+      this.#player.reset();
+    },
   });
+
+  #onAudioFormat(format) {
+    this.#player.setFormat({ sampleRate: format.sampleRate, channels: format.channels });
+    if (format.codec !== "opus") {
+      this.#closeOpusDecoder();
+      return;
+    }
+    this.#ensureOpusDecoder(format);
+  }
+
+  #onAudio(bytes, format) {
+    if (format?.codec === "opus") {
+      this.#ensureOpusDecoder(format).decode(bytes);
+      return;
+    }
+    this.#player.push(bytes);
+  }
+
+  #ensureOpusDecoder(format) {
+    const framing = format.framing === "batch16" || format.framing === "seq16" ? format.framing : "raw";
+    const frameDurationMs = format.frameDurationMs > 0 ? format.frameDurationMs : 20;
+    const key = `${format.sampleRate}:${format.channels}:${Math.max(2500, Math.round(frameDurationMs * 1000))}:${framing}`;
+    if (this.#opusDecoder && this.#opusDecoderKey === key) return this.#opusDecoder;
+    this.#closeOpusDecoder();
+    this.#opusDecoder = new OpusStreamDecoder(
+      format.sampleRate,
+      format.channels,
+      frameDurationMs,
+      framing,
+      (channelData, sampleRate) => this.#player.pushFloat32Planar(channelData, sampleRate),
+    );
+    this.#opusDecoderKey = key;
+    return this.#opusDecoder;
+  }
+
+  #closeOpusDecoder() {
+    this.#opusDecoder?.close();
+    this.#opusDecoder = null;
+    this.#opusDecoderKey = null;
+  }
   /** What a player allowed to control Audio Forge drives; looks like `client` to the panel. */
   remote = new RemoteControlClient(this.#guest);
   get #optedOutOf() {

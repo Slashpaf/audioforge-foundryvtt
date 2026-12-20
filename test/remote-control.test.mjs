@@ -39,10 +39,10 @@ async function setup(onCommand = () => {}) {
   const joined = once(guest, "status", (ev) => ev.detail.status === "joined");
   guest.join({ baseUrl: `http://127.0.0.1:${wss.address().port}`, roomId: "R", username: "Aria", sessionId: "s", password: "" });
   await joined;
-  const grant = async () => {
+  const grant = async (extra = {}) => {
     const ready = once(remote, "state", (ev) => ev.detail);
     sock.send(JSON.stringify({ type: "room.state", room: room("control") }));
-    sock.send(JSON.stringify({ type: "control.snapshot", snapshot }));
+    sock.send(JSON.stringify({ type: "control.snapshot", snapshot, ...extra }));
     await ready;
   };
   const stop = () => {
@@ -63,6 +63,23 @@ test("mirrors the host snapshot as state, catalog and saved states", async () =>
   assert.equal(remote.catalog.activeLibraryUuid, "L");
   assert.deepEqual(remote.savedStates, [{ id: "s1", name: "Tavern" }]);
   assert.equal(remote.iconUrl("a b/1", 96), `http://127.0.0.1:${wss().address().port}/api/rooms/R/control-icons/a%20b%2F1`);
+  stop();
+});
+
+test("appends iconToken query param when snapshot includes one and clears it on revoke", async () => {
+  const { remote, grant, sock, stop, wss } = await setup();
+  await grant({ iconToken: "tok+1/2" });
+  assert.equal(
+    remote.iconUrl("u1"),
+    `http://127.0.0.1:${wss().address().port}/api/rooms/R/control-icons/u1?token=tok%2B1%2F2`,
+  );
+  const gone = once(remote, "connection");
+  sock().send(JSON.stringify({ type: "control.snapshot", snapshot: null }));
+  assert.equal(await gone, false);
+  assert.equal(
+    remote.iconUrl("u1"),
+    `http://127.0.0.1:${wss().address().port}/api/rooms/R/control-icons/u1`,
+  );
   stop();
 });
 

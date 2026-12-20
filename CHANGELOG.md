@@ -2,6 +2,12 @@
 
 All notable changes to this module. Versions follow `module.json`; each release has a matching `vX.Y.Z` tag.
 
+## 0.3.1 - 2026-12-20
+
+- Online rooms: added Opus stream decoding (`batch16`, `seq16`, and raw) via WebCodecs `AudioDecoder` with smooth packet-loss concealment, while keeping legacy PCM16 support.
+- Online rooms: added `?room=<roomId>` to the guest WebSocket URL so players connect to the right shard on multi-worker servers.
+- Online rooms: passed `iconToken` from `control.snapshot` when fetching category icons for controlling players.
+
 ## 0.3.0 - 2026-11-20
 
 - Players can join a room when Foundry is opened over plain http on the local network (the session id no longer needs `crypto.randomUUID`, which browsers only offer on HTTPS).
