@@ -1,4 +1,4 @@
-import { MODULE_ID, client } from "../settings.mjs";
+import { DEFAULT_ROOMS_SERVER_URL, MODULE_ID, client } from "../settings.mjs";
 import { RemoteControlClient } from "./remote-control.mjs";
 import { notifyFailure, resetRoomSessionId, roomSessionId } from "../util.mjs";
 import { RoomGuestClient } from "./guest-client.mjs";
@@ -183,7 +183,7 @@ class RoomSession extends EventTarget {
     this.opening = true;
     this.#changed();
     try {
-      const url = game.settings.get(MODULE_ID, "roomsServerUrl");
+      const url = String(game.settings.get(MODULE_ID, "roomsServerUrl") ?? "").trim() || DEFAULT_ROOMS_SERVER_URL;
       const pass = password.trim() || undefined;
       if (!fresh && (await this.#resume(url, pass))) {
         await game.settings.set(MODULE_ID, "roomPassword", password.trim());

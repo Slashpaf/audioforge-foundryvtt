@@ -2,6 +2,7 @@ import { AudioForgeClient } from "./client.mjs";
 import { defaultProfile } from "./profile.mjs";
 
 export const MODULE_ID = "audioforge";
+export const DEFAULT_ROOMS_SERVER_URL = "https://rooms.audioforge.app";
 export const client = new AudioForgeClient();
 
 export const getProfileSetting = (key) => game.settings.get(MODULE_ID, key) ?? defaultProfile();
@@ -38,7 +39,7 @@ export function registerSettings(profileMenus) {
     name: "AUDIOFORGE.Settings.AutoCombat.Name", hint: "AUDIOFORGE.Settings.AutoCombat.Hint",
   });
   game.settings.register(MODULE_ID, "roomsServerUrl", {
-    ...base, type: String, default: "https://rooms.audioforge.app",
+    ...base, type: String, default: DEFAULT_ROOMS_SERVER_URL,
     name: "AUDIOFORGE.Settings.RoomsServer.Name", hint: "AUDIOFORGE.Settings.RoomsServer.Hint",
   });
   game.settings.register(MODULE_ID, "roomAutoOpen", {
