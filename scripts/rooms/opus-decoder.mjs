@@ -1,13 +1,43 @@
 /**
  * Pure ES module Opus stream decoder for Audio Forge Rooms (no build step).
- * Uses the browser's WebCodecs AudioDecoder (supported in Foundry Desktop/Electron,
- * Chrome, Edge, Firefox 130+, Safari 18.4+) and supports raw, seq16, and batch16
- * (4 x 20 ms batched) framing with smooth packet-loss concealment.
+ * Uses the browser's WebCodecs AudioDecoder when available (HTTPS, localhost,
+ * Electron), and falls back seamlessly to the vendored MIT-licensed WASM
+ * `opus-decoder` (loaded lazily) on plain HTTP LAN origins where WebCodecs is
+ * disabled as a secure-context-only API, or on older browsers.
+ * Supports raw, seq16, and batch16 (4 x 20 ms batched) framing with smooth
+ * packet-loss concealment.
  */
 
 const CROSSFADE_MS = 6;
 const MAX_GAP_FRAMES = 25;
 const MAX_PENDING_PACKETS = 150;
+
+let wasmLoadPromise = null;
+
+function loadWasmOpusDecoder() {
+  const existing = globalThis["opus-decoder"]?.OpusDecoder;
+  if (typeof existing === "function") return Promise.resolve(existing);
+  if (wasmLoadPromise) return wasmLoadPromise;
+  if (typeof document === "undefined") {
+    return Promise.reject(new Error("WASM opus-decoder is not loaded"));
+  }
+  wasmLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = new URL("./vendor/opus-decoder.min.js", import.meta.url).href;
+    script.async = true;
+    script.onload = () => {
+      const ctor = globalThis["opus-decoder"]?.OpusDecoder;
+      if (typeof ctor === "function") resolve(ctor);
+      else reject(new Error("opus-decoder did not register global OpusDecoder"));
+    };
+    script.onerror = () => reject(new Error("failed to load vendor/opus-decoder.min.js"));
+    document.head.appendChild(script);
+  }).catch((err) => {
+    wasmLoadPromise = null;
+    throw err;
+  });
+  return wasmLoadPromise;
+}
 
 /**
  * Generates a single smooth cosine fade-out tail from the last clean PCM frame
@@ -78,8 +108,10 @@ export function unpackOpusWireFrame(packet, framing) {
 }
 
 export class OpusStreamDecoder {
-  #decoder = null;
-  #state = "initializing"; // initializing | ready | failed
+  #webDecoder = null;
+  #wasmDecoder = null;
+  #backend = "initializing"; // initializing | webcodecs | wasm | failed
+  #fallingBack = false;
   #pending = [];
   #closed = false;
   #timestampUs = 0;
@@ -91,6 +123,7 @@ export class OpusStreamDecoder {
   #lastDecodedSampleRate;
   #recoveryFadePending = false;
   #onPcm;
+  #onUnsupported;
 
   constructor(sampleRate, channels, frameDurationMs, framing, onPcm, onUnsupported) {
     this.sampleRate = [8000, 12000, 16000, 24000, 48000].includes(sampleRate) ? sampleRate : 48000;
@@ -99,7 +132,12 @@ export class OpusStreamDecoder {
     this.#lastDecodedSampleRate = this.sampleRate;
     this.#frameDurationUs = Math.max(2500, Math.round((frameDurationMs > 0 ? frameDurationMs : 20) * 1000));
     this.#onPcm = onPcm;
-    this.#init(onUnsupported);
+    this.#onUnsupported = onUnsupported;
+    this.#init();
+  }
+
+  get activeBackend() {
+    return this.#backend;
   }
 
   get key() {
@@ -107,8 +145,8 @@ export class OpusStreamDecoder {
   }
 
   decode(packet) {
-    if (this.#closed || !packet?.byteLength || this.#state === "failed") return;
-    if (this.#state === "initializing") {
+    if (this.#closed || !packet?.byteLength || this.#backend === "failed") return;
+    if (this.#backend === "initializing") {
       if (this.#pending.length < MAX_PENDING_PACKETS) this.#pending.push(packet.slice());
       return;
     }
@@ -123,8 +161,13 @@ export class OpusStreamDecoder {
         }
         this.#expectedSeq = (seq + 1) & 0xffff;
       }
-      if (gapFrames > 0) this.#timestampUs += gapFrames * this.#frameDurationUs;
-      this.#decodeOne(opusBytes);
+      if (this.#backend === "webcodecs") {
+        if (gapFrames > 0) this.#timestampUs += gapFrames * this.#frameDurationUs;
+        this.#decodeWebCodecs(opusBytes);
+      } else if (this.#backend === "wasm") {
+        if (gapFrames > 0) this.#emitConcealment(gapFrames);
+        this.#decodeWasm(opusBytes);
+      }
     }
   }
 
@@ -136,17 +179,19 @@ export class OpusStreamDecoder {
     this.#lastDecodedFrame = null;
     this.#lastOutputTail = null;
     this.#recoveryFadePending = false;
-    if (this.#state === "ready" && this.#decoder?.state === "configured") {
+    if (this.#backend === "webcodecs" && this.#webDecoder?.state === "configured") {
       try {
-        this.#decoder.reset();
-        this.#decoder.configure({
+        this.#webDecoder.reset();
+        this.#webDecoder.configure({
           codec: "opus",
           sampleRate: this.sampleRate,
           numberOfChannels: this.channels,
         });
       } catch {
-        this.#state = "failed";
+        void this.#fallbackToWasm();
       }
+    } else if (this.#backend === "wasm" && this.#wasmDecoder) {
+      Promise.resolve(this.#wasmDecoder.reset?.()).catch(() => {});
     }
   }
 
@@ -156,8 +201,8 @@ export class OpusStreamDecoder {
     this.#pending = [];
     this.#lastDecodedFrame = null;
     this.#lastOutputTail = null;
-    const dec = this.#decoder;
-    this.#decoder = null;
+    const dec = this.#webDecoder;
+    this.#webDecoder = null;
     if (dec && dec.state !== "closed") {
       try {
         dec.close();
@@ -165,49 +210,114 @@ export class OpusStreamDecoder {
         // Ignore teardown errors.
       }
     }
+    const wasm = this.#wasmDecoder;
+    this.#wasmDecoder = null;
+    if (wasm) {
+      try {
+        wasm.free?.();
+      } catch {
+        // Ignore WASM teardown errors.
+      }
+    }
   }
 
-  async #init(onUnsupported) {
-    if (typeof globalThis.AudioDecoder !== "function" || typeof globalThis.EncodedAudioChunk !== "function") {
-      this.#fail(onUnsupported, "WebCodecs AudioDecoder is not available in this browser");
+  async #init() {
+    if (await this.#tryInitWebCodecs()) {
+      if (this.#closed) return;
+      this.#backend = "webcodecs";
+      this.#flushPending();
       return;
+    }
+    await this.#initWasm();
+  }
+
+  async #tryInitWebCodecs() {
+    if (typeof globalThis.AudioDecoder !== "function" || typeof globalThis.EncodedAudioChunk !== "function") {
+      return false;
     }
     const config = { codec: "opus", sampleRate: this.sampleRate, numberOfChannels: this.channels };
     try {
       const support = await globalThis.AudioDecoder.isConfigSupported(config);
-      if (this.#closed) return;
-      if (!support?.supported) {
-        this.#fail(onUnsupported, "Opus WebCodecs decoding is not supported in this browser");
-        return;
-      }
+      if (this.#closed || !support?.supported) return false;
       const decoder = new globalThis.AudioDecoder({
         output: (audioData) => this.#onOutput(audioData),
         error: () => {
-          if (!this.#closed) this.#state = "failed";
+          if (!this.#closed) void this.#fallbackToWasm();
         },
       });
       decoder.configure(config);
-      this.#decoder = decoder;
-      this.#state = "ready";
-      const queued = this.#pending;
-      this.#pending = [];
-      for (const packet of queued) this.decode(packet);
-    } catch (err) {
-      this.#fail(onUnsupported, err?.message || String(err));
+      this.#webDecoder = decoder;
+      return true;
+    } catch {
+      return false;
     }
   }
 
-  #fail(onUnsupported, reason) {
-    if (this.#closed) return;
-    this.#state = "failed";
-    this.#pending = [];
-    console.warn(`Audio Forge: ${reason}.`);
-    onUnsupported?.(reason);
+  async #fallbackToWasm(retryPacket) {
+    if (this.#closed || this.#fallingBack || this.#backend === "wasm") return;
+    this.#fallingBack = true;
+    this.#backend = "initializing";
+    if (retryPacket && this.#pending.length < MAX_PENDING_PACKETS) {
+      this.#pending.unshift(retryPacket.slice());
+    }
+    const dec = this.#webDecoder;
+    this.#webDecoder = null;
+    if (dec && dec.state !== "closed") {
+      try {
+        dec.close();
+      } catch {
+        // Ignore close errors.
+      }
+    }
+    await this.#initWasm();
   }
 
-  #decodeOne(opusBytes) {
-    const decoder = this.#decoder;
-    if (!decoder || decoder.state !== "configured") return;
+  async #initWasm() {
+    try {
+      const OpusDecoder = await loadWasmOpusDecoder();
+      if (this.#closed) return;
+      const decoder = new OpusDecoder({
+        sampleRate: this.sampleRate,
+        channels: this.channels,
+      });
+      await decoder.ready;
+      if (this.#closed) {
+        decoder.free?.();
+        return;
+      }
+      this.#wasmDecoder = decoder;
+      this.#backend = "wasm";
+      console.info("Audio Forge: using WASM Opus decoder fallback.");
+      this.#flushPending();
+    } catch (err) {
+      this.#fail(`Opus decoder unavailable: ${err?.message || String(err)}`);
+    }
+  }
+
+  #flushPending() {
+    if (this.#closed) {
+      this.#pending = [];
+      return;
+    }
+    const queued = this.#pending;
+    this.#pending = [];
+    for (const packet of queued) this.decode(packet);
+  }
+
+  #fail(reason) {
+    if (this.#closed) return;
+    this.#backend = "failed";
+    this.#pending = [];
+    console.warn(`Audio Forge: ${reason}.`);
+    this.#onUnsupported?.(reason);
+  }
+
+  #decodeWebCodecs(opusBytes) {
+    const decoder = this.#webDecoder;
+    if (!decoder || decoder.state !== "configured") {
+      void this.#fallbackToWasm(opusBytes);
+      return;
+    }
     try {
       const chunk = new globalThis.EncodedAudioChunk({
         type: "key",
@@ -218,13 +328,26 @@ export class OpusStreamDecoder {
       this.#timestampUs += this.#frameDurationUs;
       decoder.decode(chunk);
     } catch {
-      this.#state = "failed";
+      void this.#fallbackToWasm(opusBytes);
+    }
+  }
+
+  #decodeWasm(opusBytes) {
+    const decoder = this.#wasmDecoder;
+    if (!decoder) return;
+    try {
+      const decoded = decoder.decodeFrame(opusBytes);
+      if (decoded?.samplesDecoded > 0 && decoded.channelData?.length > 0) {
+        this.#emitPcm(decoded.channelData, decoded.sampleRate, true);
+      }
+    } catch {
+      this.#emitConcealment(1);
     }
   }
 
   #onOutput(audioData) {
     try {
-      if (this.#closed || this.#state !== "ready") return;
+      if (this.#closed || this.#backend !== "webcodecs") return;
       const frames = audioData.numberOfFrames;
       const channelCount = audioData.numberOfChannels;
       if (frames <= 0 || channelCount <= 0) return;
@@ -245,7 +368,7 @@ export class OpusStreamDecoder {
       }
       this.#emitPcm(planes, audioData.sampleRate, true);
     } catch {
-      if (!this.#closed) this.#state = "failed";
+      if (!this.#closed) void this.#fallbackToWasm();
     } finally {
       audioData.close();
     }
