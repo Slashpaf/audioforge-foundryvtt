@@ -152,10 +152,13 @@ export class AudioForgePanel extends HandlebarsApplicationMixin(ApplicationV2) {
       return { ...c, icon: this.#src.iconUrl(c.uuid, 96), fills: list, playing: list.length > 0, glowMs };
     });
     const echoesFull = acc.layers.has("Echoes");
+    const origin = globalThis.location?.origin && globalThis.location.origin !== "null" ? globalThis.location.origin : "";
+    const showOriginHint = !remote && !this.#src.connected && this.#src.blockedReason !== "mixed-content" && !this.#src.hasApiKey && !!origin;
     return {
       connected: this.#src.connected,
       downloadUrl: DOWNLOAD_URL,
       blocked: this.#src.blockedReason === "mixed-content",
+      originHint: showOriginHint ? game.i18n.format("AUDIOFORGE.Panel.OriginHint", { origin }) : "",
       // New host: the GM gets checkboxes, players nothing. Old host: the single library select, for both.
       libraryChecks: multi && !remote ? libs.map((l) => ({ uuid: l.uuid, name: l.name, checked: active.includes(l.uuid) })) : [],
       libraries: !multi ? libs.map((l) => ({ uuid: l.uuid, name: l.name, selected: l.uuid === shown[0]?.uuid })) : [],

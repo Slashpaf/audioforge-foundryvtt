@@ -11,7 +11,9 @@
       "Ambiance": "Ambiente",
       "Echoes": "Echos",
       "SavedStates": "Gespeicherte Zustände",
-      "Library": "Bibliothek", "Libraries": "Bibliotheken", "CategoryVolume": "Lautstärke dieser Kategorie",
+      "Library": "Bibliothek",
+      "Libraries": "Bibliotheken",
+      "CategoryVolume": "Lautstärke dieser Kategorie",
       "StopAll": "Alles stoppen",
       "Play": "Abspielen",
       "Pause": "Pause",
@@ -20,7 +22,8 @@
       "ApplyScene": "Szenen-Audio anwenden",
       "NoStates": "Keine gespeicherten Zustände",
       "NoEchoes": "Keine Echos in dieser Bibliothek",
-      "GetAudioForge": "Audio Forge herunterladen"
+      "GetAudioForge": "Audio Forge herunterladen",
+      "OriginHint": "Keine Verbindung? Stelle sicher, dass die lokale API in Audio Forge aktiviert ist, und füge dann entweder {origin} unter Einstellungen > Lokale API > Erlaubte Ursprünge hinzu oder gib einen API-Schlüssel in den Moduleinstellungen ein (aktiviere LAN-Zugriff erlauben in Audio Forge, um den Schlüssel anzuzeigen)."
     },
     "Settings": {
       "Host": {
@@ -33,7 +36,7 @@
       },
       "ApiKey": {
         "Name": "API-Schlüssel",
-        "Hint": "Nur nötig, wenn Audio Forge auf einem anderen Rechner läuft. Die lokale API nutzt einfaches HTTP, verwende daher ein vertrauenswürdiges Netzwerk."
+        "Hint": "Gib einen Audio-Forge-API-Schlüssel (oder ein Token) ein oder füge diesen Foundry-Ursprung unter Audio Forge > Einstellungen > Lokale API > Erlaubte Ursprünge hinzu. Der API-Schlüssel wird angezeigt, wenn der LAN-Zugriff in Audio Forge aktiviert ist."
       },
       "RoomsServer": {
         "Name": "Raum-Server",
@@ -127,7 +130,9 @@
         "idle": "Nicht beigetreten",
         "offline": "Offline"
       },
-      "Player": { "MixedContent": "Diese Seite ist gesichert (HTTPS), der Raumserver {host} aber nicht: Dein Browser blockiert die Verbindung. Öffne Foundry über http oder stelle den Raumserver über HTTPS bereit.", "Unreachable": "Der Raumserver {host} ist nicht erreichbar. Prüfe die Adresse unter Spieleinstellungen > Audio Forge > Raumserver und ob der Server läuft.",
+      "Player": {
+        "MixedContent": "Diese Seite ist gesichert (HTTPS), der Raumserver {host} aber nicht: Dein Browser blockiert die Verbindung. Öffne Foundry über http oder stelle den Raumserver über HTTPS bereit.",
+        "Unreachable": "Der Raumserver {host} ist nicht erreichbar. Prüfe die Adresse unter Spieleinstellungen > Audio Forge > Raumserver und ob der Server läuft.",
         "idle": "Nicht beigetreten",
         "connecting": "Verbinde…",
         "joined": "Hört zu",
@@ -141,7 +146,17 @@
       "Leave": "Den Raum verlassen",
       "Volume": "Lautstärke",
       "ClickToListen": "Klicken, um den Ton zu starten",
-      "StartAnew": "Neu beginnen", "StartAnewHint": "Vergessen, was du in diesem Raum durftest, und als neuer Spieler erneut beitreten.", "StartAnewConfirm": "Neu beginnen? Der Raum vergisst deinen früheren Zugriff (zum Beispiel Rollen) und du trittst als neuer Spieler erneut bei. Dein GM kann ihn wieder vergeben.", "Cancel": "Abbrechen", "AccessRestored": "Dein früherer Zugriff in diesem Raum wurde wiederhergestellt.", "Resumed": "Vorheriger Raum fortgesetzt", "Previous": "Vorheriger Raum {id}, noch verfügbar.", "PreviousFor": "Noch etwa {minutes} Min. zum Fortsetzen.", "ResumeButton": "Raum fortsetzen", "NewRoomButton": "Neuen Raum starten", "GrantControl": "Diesem Spieler die Steuerung von Audio Forge erlauben",
+      "StartAnew": "Neu beginnen",
+      "StartAnewHint": "Vergessen, was du in diesem Raum durftest, und als neuer Spieler erneut beitreten.",
+      "StartAnewConfirm": "Neu beginnen? Der Raum vergisst deinen früheren Zugriff (zum Beispiel Rollen) und du trittst als neuer Spieler erneut bei. Dein GM kann ihn wieder vergeben.",
+      "Cancel": "Abbrechen",
+      "AccessRestored": "Dein früherer Zugriff in diesem Raum wurde wiederhergestellt.",
+      "Resumed": "Vorheriger Raum fortgesetzt",
+      "Previous": "Vorheriger Raum {id}, noch verfügbar.",
+      "PreviousFor": "Noch etwa {minutes} Min. zum Fortsetzen.",
+      "ResumeButton": "Raum fortsetzen",
+      "NewRoomButton": "Neuen Raum starten",
+      "GrantControl": "Diesem Spieler die Steuerung von Audio Forge erlauben",
       "RevokeControl": "Steuerung von Audio Forge entziehen",
       "WhoControls": "Wer Audio Forge steuern darf",
       "ControlOnlyMe": "Nur ich",
@@ -151,14 +166,68 @@
       "PlayerPromo": "Gefällt dir, was du hörst? Audio Forge ist kostenlos erhältlich."
     },
     "Ai": {
-      "Title": "KI-Regisseur", "Enable": "KI-Regisseur starten", "Disable": "KI-Regisseur beenden", "MicLive": "Dein Mikrofon wird an Audio Forge gesendet",
-      "Source": "Zuhören über", "SourceMic": "Mein Mikrofon (Anruf)", "SourceDevice": "Das Eingabegerät von Audio Forge",
-      "NotUnlocked": "Der KI-Regisseur ist in Audio Forge nicht freigeschaltet.", "NoModels": "Schließe zuerst die Einrichtung des KI-Regisseurs in Audio Forge ab.",
-      "Log": "Was er verstanden hat", "LogEmpty": "Noch nichts",
-      "State": { "idle": "Aus", "activating": "Startet…", "listening": "Hört zu", "processing": "Denkt nach…", "paused": "Pausiert" }
+      "Title": "KI-Regisseur",
+      "Enable": "KI-Regisseur starten",
+      "Disable": "KI-Regisseur beenden",
+      "MicLive": "Dein Mikrofon wird an Audio Forge gesendet",
+      "Source": "Zuhören über",
+      "SourceMic": "Mein Mikrofon (Anruf)",
+      "SourceDevice": "Das Eingabegerät von Audio Forge",
+      "NotUnlocked": "Der KI-Regisseur ist in Audio Forge nicht freigeschaltet.",
+      "NoModels": "Schließe zuerst die Einrichtung des KI-Regisseurs in Audio Forge ab.",
+      "Log": "Was er verstanden hat",
+      "LogEmpty": "Noch nichts",
+      "State": {
+        "idle": "Aus",
+        "activating": "Startet…",
+        "listening": "Hört zu",
+        "processing": "Denkt nach…",
+        "paused": "Pausiert"
+      }
     },
-    "Roles": { "Manage": "Rollen verwalten", "ManagerTitle": "Rollen", "Offline": "Verbinde dich mit Audio Forge, um Rollen zu verwalten.", "Name": "Name", "WholeLayer": "Ganze Ebene", "WholeLayerHint": "Gilt auch für später hinzugefügte Kategorien.", "Libraries": "Bibliotheken", "LibrariesHint": "Jede Kategorie der Bibliothek. Kategorien funktionieren nur, solange ihre Bibliothek aktiv ist.", "NoLibraries": "Keine Bibliotheken.", "Categories": "Kategorien", "Search": "Kategorien suchen", "NoCategories": "Keine Treffer.", "Selected": "{n} ausgewählt", "New": "Neue Rolle", "Edit": "Bearbeiten", "Delete": "Löschen", "DeleteConfirm": "Die Rolle {name} löschen? Spieler, die sie haben, verlieren sie.", "Save": "Speichern", "Cancel": "Abbrechen", "NoRolesYet": "Noch keine Rollen.", "LoadFailed": "Die Rollen konnten nicht geladen werden.", "Saved": "Rolle gespeichert", "Summary": { "Libraries": "{n} Bibliotheken", "Categories": "{n} Kategorien", "Empty": "Nichts ausgewählt" }, "Errors": { "nameEmpty": "Gib der Rolle einen Namen.", "nameTooLong": "Der Name ist zu lang (höchstens 40 Zeichen)." }, "ListenOnly": "Nur zuhören", "FullControl": "Volle Kontrolle (alle Klänge)", "Assign": "Rollen für diesen Spieler wählen", "NoRoles": "Noch keine Rollen. Lege welche mit Rollen verwalten an.", "NoneAssigned": "noch keine Rolle",
-      "Mode": { "listen": "Hört zu", "control": "Volle Kontrolle", "roles": "Rollen" } },
+    "Roles": {
+      "Manage": "Rollen verwalten",
+      "ManagerTitle": "Rollen",
+      "Offline": "Verbinde dich mit Audio Forge, um Rollen zu verwalten.",
+      "Name": "Name",
+      "WholeLayer": "Ganze Ebene",
+      "WholeLayerHint": "Gilt auch für später hinzugefügte Kategorien.",
+      "Libraries": "Bibliotheken",
+      "LibrariesHint": "Jede Kategorie der Bibliothek. Kategorien funktionieren nur, solange ihre Bibliothek aktiv ist.",
+      "NoLibraries": "Keine Bibliotheken.",
+      "Categories": "Kategorien",
+      "Search": "Kategorien suchen",
+      "NoCategories": "Keine Treffer.",
+      "Selected": "{n} ausgewählt",
+      "New": "Neue Rolle",
+      "Edit": "Bearbeiten",
+      "Delete": "Löschen",
+      "DeleteConfirm": "Die Rolle {name} löschen? Spieler, die sie haben, verlieren sie.",
+      "Save": "Speichern",
+      "Cancel": "Abbrechen",
+      "NoRolesYet": "Noch keine Rollen.",
+      "LoadFailed": "Die Rollen konnten nicht geladen werden.",
+      "Saved": "Rolle gespeichert",
+      "Summary": {
+        "Libraries": "{n} Bibliotheken",
+        "Categories": "{n} Kategorien",
+        "Empty": "Nichts ausgewählt"
+      },
+      "Errors": {
+        "nameEmpty": "Gib der Rolle einen Namen.",
+        "nameTooLong": "Der Name ist zu lang (höchstens 40 Zeichen)."
+      },
+      "ListenOnly": "Nur zuhören",
+      "FullControl": "Volle Kontrolle (alle Klänge)",
+      "Assign": "Rollen für diesen Spieler wählen",
+      "NoRoles": "Noch keine Rollen. Lege welche mit Rollen verwalten an.",
+      "NoneAssigned": "noch keine Rolle",
+      "Mode": {
+        "listen": "Hört zu",
+        "control": "Volle Kontrolle",
+        "roles": "Rollen"
+      }
+    },
     "Keybinding": {
       "Panel": "Audio-Forge-Panel ein- oder ausblenden"
     }

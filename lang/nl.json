@@ -11,7 +11,9 @@
       "Ambiance": "Ambiance",
       "Echoes": "Echo's",
       "SavedStates": "Opgeslagen statussen",
-      "Library": "Bibliotheek", "Libraries": "Bibliotheken", "CategoryVolume": "Volume van deze categorie",
+      "Library": "Bibliotheek",
+      "Libraries": "Bibliotheken",
+      "CategoryVolume": "Volume van deze categorie",
       "StopAll": "Alles stoppen",
       "Play": "Afspelen",
       "Pause": "Pauzeren",
@@ -20,7 +22,8 @@
       "ApplyScene": "Scènegeluid toepassen",
       "NoStates": "Geen opgeslagen statussen",
       "NoEchoes": "Geen echo's in deze bibliotheek",
-      "GetAudioForge": "Audio Forge downloaden"
+      "GetAudioForge": "Audio Forge downloaden",
+      "OriginHint": "Geen verbinding? Controleer of de lokale API in Audio Forge is ingeschakeld en voeg {origin} toe bij Instellingen > Lokale API > Toegestane oorsprongen, of vul een API-sleutel in bij de module-instellingen (schakel LAN-toegang toestaan in Audio Forge in om de sleutel te zien)."
     },
     "Settings": {
       "Host": {
@@ -33,7 +36,7 @@
       },
       "ApiKey": {
         "Name": "API-sleutel",
-        "Hint": "Alleen nodig als Audio Forge op een andere machine draait. De lokale API gebruikt gewoon HTTP, gebruik dus een vertrouwd netwerk."
+        "Hint": "Vul een Audio Forge API-sleutel (of token) in, of voeg deze Foundry-oorsprong toe bij Audio Forge > Instellingen > Lokale API > Toegestane oorsprongen. De API-sleutel wordt getoond wanneer LAN-toegang is ingeschakeld in Audio Forge."
       },
       "RoomsServer": {
         "Name": "Kamerserver",
@@ -127,7 +130,9 @@
         "idle": "Niet deelgenomen",
         "offline": "Offline"
       },
-      "Player": { "MixedContent": "Deze pagina is beveiligd (HTTPS) maar de kamerserver {host} niet: je browser blokkeert de verbinding. Open Foundry via http, of bied de kamerserver aan via HTTPS.", "Unreachable": "De kamerserver {host} is niet bereikbaar. Controleer het adres in Spelinstellingen > Audio Forge > Kamerserver en of de server draait.",
+      "Player": {
+        "MixedContent": "Deze pagina is beveiligd (HTTPS) maar de kamerserver {host} niet: je browser blokkeert de verbinding. Open Foundry via http, of bied de kamerserver aan via HTTPS.",
+        "Unreachable": "De kamerserver {host} is niet bereikbaar. Controleer het adres in Spelinstellingen > Audio Forge > Kamerserver en of de server draait.",
         "idle": "Niet deelgenomen",
         "connecting": "Verbinden…",
         "joined": "Luistert",
@@ -141,7 +146,17 @@
       "Leave": "De kamer verlaten",
       "Volume": "Volume",
       "ClickToListen": "Klik om het geluid te starten",
-      "StartAnew": "Opnieuw beginnen", "StartAnewHint": "Vergeet wat je in deze kamer mocht doen en kom er opnieuw in als nieuwe speler.", "StartAnewConfirm": "Opnieuw beginnen? De kamer vergeet je eerdere toegang (bijvoorbeeld rollen) en je komt er opnieuw in als nieuwe speler. Je GM kan het opnieuw geven.", "Cancel": "Annuleren", "AccessRestored": "Je eerdere toegang tot deze kamer is hersteld.", "Resumed": "Vorige kamer hervat", "Previous": "Vorige kamer {id}, nog beschikbaar.", "PreviousFor": "Nog ongeveer {minutes} min om te hervatten.", "ResumeButton": "Kamer hervatten", "NewRoomButton": "Nieuwe kamer starten", "GrantControl": "Laat deze speler Audio Forge bedienen",
+      "StartAnew": "Opnieuw beginnen",
+      "StartAnewHint": "Vergeet wat je in deze kamer mocht doen en kom er opnieuw in als nieuwe speler.",
+      "StartAnewConfirm": "Opnieuw beginnen? De kamer vergeet je eerdere toegang (bijvoorbeeld rollen) en je komt er opnieuw in als nieuwe speler. Je GM kan het opnieuw geven.",
+      "Cancel": "Annuleren",
+      "AccessRestored": "Je eerdere toegang tot deze kamer is hersteld.",
+      "Resumed": "Vorige kamer hervat",
+      "Previous": "Vorige kamer {id}, nog beschikbaar.",
+      "PreviousFor": "Nog ongeveer {minutes} min om te hervatten.",
+      "ResumeButton": "Kamer hervatten",
+      "NewRoomButton": "Nieuwe kamer starten",
+      "GrantControl": "Laat deze speler Audio Forge bedienen",
       "RevokeControl": "Bediening van Audio Forge intrekken",
       "WhoControls": "Wie kan Audio Forge bedienen",
       "ControlOnlyMe": "Alleen ik",
@@ -151,14 +166,68 @@
       "PlayerPromo": "Bevalt wat je hoort? Audio Forge is gratis te downloaden."
     },
     "Ai": {
-      "Title": "AI-regisseur", "Enable": "Start de AI-regisseur", "Disable": "Stop de AI-regisseur", "MicLive": "Je microfoon wordt naar Audio Forge gestuurd",
-      "Source": "Luister naar", "SourceMic": "Mijn microfoon (gesprek)", "SourceDevice": "Het invoerapparaat van Audio Forge",
-      "NotUnlocked": "De AI-regisseur is niet ontgrendeld in Audio Forge.", "NoModels": "Rond eerst de installatie van de AI-regisseur af in Audio Forge.",
-      "Log": "Wat hij begreep", "LogEmpty": "Nog niets",
-      "State": { "idle": "Uit", "activating": "Starten…", "listening": "Luistert", "processing": "Denkt na…", "paused": "Gepauzeerd" }
+      "Title": "AI-regisseur",
+      "Enable": "Start de AI-regisseur",
+      "Disable": "Stop de AI-regisseur",
+      "MicLive": "Je microfoon wordt naar Audio Forge gestuurd",
+      "Source": "Luister naar",
+      "SourceMic": "Mijn microfoon (gesprek)",
+      "SourceDevice": "Het invoerapparaat van Audio Forge",
+      "NotUnlocked": "De AI-regisseur is niet ontgrendeld in Audio Forge.",
+      "NoModels": "Rond eerst de installatie van de AI-regisseur af in Audio Forge.",
+      "Log": "Wat hij begreep",
+      "LogEmpty": "Nog niets",
+      "State": {
+        "idle": "Uit",
+        "activating": "Starten…",
+        "listening": "Luistert",
+        "processing": "Denkt na…",
+        "paused": "Gepauzeerd"
+      }
     },
-    "Roles": { "Manage": "Rollen beheren", "ManagerTitle": "Rollen", "Offline": "Maak verbinding met Audio Forge om rollen te beheren.", "Name": "Naam", "WholeLayer": "Hele laag", "WholeLayerHint": "Geldt ook voor categorieën die later worden toegevoegd.", "Libraries": "Bibliotheken", "LibrariesHint": "Elke categorie van de bibliotheek. Categorieën werken alleen zolang hun bibliotheek actief is.", "NoLibraries": "Geen bibliotheken.", "Categories": "Categorieën", "Search": "Categorieën zoeken", "NoCategories": "Niets gevonden.", "Selected": "{n} geselecteerd", "New": "Nieuwe rol", "Edit": "Bewerken", "Delete": "Verwijderen", "DeleteConfirm": "De rol {name} verwijderen? Spelers die hem hebben, raken hem kwijt.", "Save": "Opslaan", "Cancel": "Annuleren", "NoRolesYet": "Nog geen rollen.", "LoadFailed": "De rollen konden niet worden geladen.", "Saved": "Rol opgeslagen", "Summary": { "Libraries": "{n} bibliotheken", "Categories": "{n} categorieën", "Empty": "Niets geselecteerd" }, "Errors": { "nameEmpty": "Geef de rol een naam.", "nameTooLong": "De naam is te lang (maximaal 40 tekens)." }, "ListenOnly": "Alleen luisteren", "FullControl": "Volledige controle (alle geluiden)", "Assign": "Kies de rollen van deze speler", "NoRoles": "Nog geen rollen. Maak ze aan met Rollen beheren.", "NoneAssigned": "nog geen rol",
-      "Mode": { "listen": "Luistert", "control": "Volledige controle", "roles": "Rollen" } },
+    "Roles": {
+      "Manage": "Rollen beheren",
+      "ManagerTitle": "Rollen",
+      "Offline": "Maak verbinding met Audio Forge om rollen te beheren.",
+      "Name": "Naam",
+      "WholeLayer": "Hele laag",
+      "WholeLayerHint": "Geldt ook voor categorieën die later worden toegevoegd.",
+      "Libraries": "Bibliotheken",
+      "LibrariesHint": "Elke categorie van de bibliotheek. Categorieën werken alleen zolang hun bibliotheek actief is.",
+      "NoLibraries": "Geen bibliotheken.",
+      "Categories": "Categorieën",
+      "Search": "Categorieën zoeken",
+      "NoCategories": "Niets gevonden.",
+      "Selected": "{n} geselecteerd",
+      "New": "Nieuwe rol",
+      "Edit": "Bewerken",
+      "Delete": "Verwijderen",
+      "DeleteConfirm": "De rol {name} verwijderen? Spelers die hem hebben, raken hem kwijt.",
+      "Save": "Opslaan",
+      "Cancel": "Annuleren",
+      "NoRolesYet": "Nog geen rollen.",
+      "LoadFailed": "De rollen konden niet worden geladen.",
+      "Saved": "Rol opgeslagen",
+      "Summary": {
+        "Libraries": "{n} bibliotheken",
+        "Categories": "{n} categorieën",
+        "Empty": "Niets geselecteerd"
+      },
+      "Errors": {
+        "nameEmpty": "Geef de rol een naam.",
+        "nameTooLong": "De naam is te lang (maximaal 40 tekens)."
+      },
+      "ListenOnly": "Alleen luisteren",
+      "FullControl": "Volledige controle (alle geluiden)",
+      "Assign": "Kies de rollen van deze speler",
+      "NoRoles": "Nog geen rollen. Maak ze aan met Rollen beheren.",
+      "NoneAssigned": "nog geen rol",
+      "Mode": {
+        "listen": "Luistert",
+        "control": "Volledige controle",
+        "roles": "Rollen"
+      }
+    },
     "Keybinding": {
       "Panel": "Audio Forge-paneel tonen of verbergen"
     }

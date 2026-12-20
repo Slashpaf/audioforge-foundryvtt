@@ -10,6 +10,7 @@
   </header>
 
   {{#unless connected}}{{#if gm}}
+  {{#if originHint}}<p class="af-note af-warn">{{originHint}}</p>{{/if}}
   <p class="af-note"><a href="{{downloadUrl}}" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> {{localize "AUDIOFORGE.Panel.GetAudioForge"}}</a></p>
   {{/if}}{{/unless}}
 

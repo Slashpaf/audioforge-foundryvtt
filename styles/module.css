@@ -26,6 +26,7 @@ button.af-icon::before {
 .audioforge-panel .af-status.on i { color: #4caf50; }
 .audioforge-panel .af-status.off i { color: #c0392b; }
 .audioforge-panel .af-status button { flex: 0 0 auto; width: 2rem; }
+.audioforge-panel .af-warn { margin: 0 0 0.4rem; padding: 0.3rem 0.5rem; border-left: 3px solid #e67e22; opacity: 0.95; }
 
 .audioforge-panel .af-section { margin-top: 0.6rem; }
 .audioforge-panel .af-section-head { display: flex; align-items: center; gap: 0.3rem; }

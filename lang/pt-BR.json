@@ -11,7 +11,9 @@
       "Ambiance": "Ambiência",
       "Echoes": "Ecos",
       "SavedStates": "Estados salvos",
-      "Library": "Biblioteca", "Libraries": "Bibliotecas", "CategoryVolume": "Volume desta categoria",
+      "Library": "Biblioteca",
+      "Libraries": "Bibliotecas",
+      "CategoryVolume": "Volume desta categoria",
       "StopAll": "Parar tudo",
       "Play": "Reproduzir",
       "Pause": "Pausar",
@@ -20,7 +22,8 @@
       "ApplyScene": "Aplicar o áudio da cena",
       "NoStates": "Nenhum estado salvo",
       "NoEchoes": "Nenhum eco nesta biblioteca",
-      "GetAudioForge": "Baixar o Audio Forge"
+      "GetAudioForge": "Baixar o Audio Forge",
+      "OriginHint": "Não conecta? Verifique se a API local está ativada no Audio Forge e adicione {origin} em Configurações > API local > Origens permitidas ou informe uma chave de API nas configurações do módulo (ative Permitir acesso LAN no Audio Forge para mostrar a chave)."
     },
     "Settings": {
       "Host": {
@@ -33,7 +36,7 @@
       },
       "ApiKey": {
         "Name": "Chave de API",
-        "Hint": "Necessária só se o Audio Forge estiver em outra máquina. A API local usa HTTP simples, então use uma rede confiável."
+        "Hint": "Informe uma chave de API (ou token) do Audio Forge ou adicione esta origem do Foundry em Audio Forge > Configurações > API local > Origens permitidas. A chave de API aparece quando o acesso LAN está ativado no Audio Forge."
       },
       "RoomsServer": {
         "Name": "Servidor de salas",
@@ -127,7 +130,9 @@
         "idle": "Não conectado",
         "offline": "Offline"
       },
-      "Player": { "MixedContent": "Esta página é segura (HTTPS), mas o servidor de salas {host} não é: seu navegador bloqueia a conexão. Abra o Foundry por http ou sirva o servidor de salas por HTTPS.", "Unreachable": "Não foi possível alcançar o servidor de salas {host}. Verifique o endereço em Configurações do jogo > Audio Forge > Servidor de salas e se o servidor está em execução.",
+      "Player": {
+        "MixedContent": "Esta página é segura (HTTPS), mas o servidor de salas {host} não é: seu navegador bloqueia a conexão. Abra o Foundry por http ou sirva o servidor de salas por HTTPS.",
+        "Unreachable": "Não foi possível alcançar o servidor de salas {host}. Verifique o endereço em Configurações do jogo > Audio Forge > Servidor de salas e se o servidor está em execução.",
         "idle": "Não conectado",
         "connecting": "Conectando…",
         "joined": "Ouvindo",
@@ -141,7 +146,17 @@
       "Leave": "Sair da sala",
       "Volume": "Volume",
       "ClickToListen": "Clique para iniciar o áudio",
-      "StartAnew": "Começar de novo", "StartAnewHint": "Esquecer o que você podia fazer nesta sala e entrar de novo como um novo jogador.", "StartAnewConfirm": "Começar de novo? A sala esquece seu acesso anterior (por exemplo os papéis) e você entra de novo como um novo jogador. Seu GM pode concedê-lo outra vez.", "Cancel": "Cancelar", "AccessRestored": "Seu acesso anterior nesta sala foi restaurado.", "Resumed": "Sala anterior retomada", "Previous": "Sala anterior {id}, ainda disponível.", "PreviousFor": "Cerca de {minutes} min para retomá-la.", "ResumeButton": "Retomar a sala", "NewRoomButton": "Iniciar uma nova sala", "GrantControl": "Permitir que este jogador controle o Audio Forge",
+      "StartAnew": "Começar de novo",
+      "StartAnewHint": "Esquecer o que você podia fazer nesta sala e entrar de novo como um novo jogador.",
+      "StartAnewConfirm": "Começar de novo? A sala esquece seu acesso anterior (por exemplo os papéis) e você entra de novo como um novo jogador. Seu GM pode concedê-lo outra vez.",
+      "Cancel": "Cancelar",
+      "AccessRestored": "Seu acesso anterior nesta sala foi restaurado.",
+      "Resumed": "Sala anterior retomada",
+      "Previous": "Sala anterior {id}, ainda disponível.",
+      "PreviousFor": "Cerca de {minutes} min para retomá-la.",
+      "ResumeButton": "Retomar a sala",
+      "NewRoomButton": "Iniciar uma nova sala",
+      "GrantControl": "Permitir que este jogador controle o Audio Forge",
       "RevokeControl": "Retirar o controle do Audio Forge",
       "WhoControls": "Quem pode controlar o Audio Forge",
       "ControlOnlyMe": "Só eu",
@@ -151,14 +166,68 @@
       "PlayerPromo": "Gostou do que ouviu? O Audio Forge é gratuito para baixar."
     },
     "Ai": {
-      "Title": "Diretor IA", "Enable": "Iniciar o Diretor IA", "Disable": "Parar o Diretor IA", "MicLive": "Seu microfone está sendo enviado ao Audio Forge",
-      "Source": "Ouvir", "SourceMic": "Meu microfone (chamada)", "SourceDevice": "O dispositivo de entrada do Audio Forge",
-      "NotUnlocked": "O Diretor IA não está desbloqueado no Audio Forge.", "NoModels": "Conclua primeiro a configuração do Diretor IA no Audio Forge.",
-      "Log": "O que ele entendeu", "LogEmpty": "Nada ainda",
-      "State": { "idle": "Desligado", "activating": "Iniciando…", "listening": "Ouvindo", "processing": "Pensando…", "paused": "Pausado" }
+      "Title": "Diretor IA",
+      "Enable": "Iniciar o Diretor IA",
+      "Disable": "Parar o Diretor IA",
+      "MicLive": "Seu microfone está sendo enviado ao Audio Forge",
+      "Source": "Ouvir",
+      "SourceMic": "Meu microfone (chamada)",
+      "SourceDevice": "O dispositivo de entrada do Audio Forge",
+      "NotUnlocked": "O Diretor IA não está desbloqueado no Audio Forge.",
+      "NoModels": "Conclua primeiro a configuração do Diretor IA no Audio Forge.",
+      "Log": "O que ele entendeu",
+      "LogEmpty": "Nada ainda",
+      "State": {
+        "idle": "Desligado",
+        "activating": "Iniciando…",
+        "listening": "Ouvindo",
+        "processing": "Pensando…",
+        "paused": "Pausado"
+      }
     },
-    "Roles": { "Manage": "Gerenciar papéis", "ManagerTitle": "Papéis", "Offline": "Conecte-se ao Audio Forge para gerenciar os papéis.", "Name": "Nome", "WholeLayer": "Camada inteira", "WholeLayerHint": "Também cobre categorias adicionadas depois.", "Libraries": "Bibliotecas", "LibrariesHint": "Todas as categorias da biblioteca. As categorias só funcionam enquanto a biblioteca está ativa.", "NoLibraries": "Nenhuma biblioteca.", "Categories": "Categorias", "Search": "Buscar categorias", "NoCategories": "Nada encontrado.", "Selected": "{n} selecionadas", "New": "Novo papel", "Edit": "Editar", "Delete": "Excluir", "DeleteConfirm": "Excluir o papel {name}? Os jogadores que o têm o perdem.", "Save": "Salvar", "Cancel": "Cancelar", "NoRolesYet": "Ainda não há papéis.", "LoadFailed": "Não foi possível carregar os papéis.", "Saved": "Papel salvo", "Summary": { "Libraries": "{n} bibliotecas", "Categories": "{n} categorias", "Empty": "Nada selecionado" }, "Errors": { "nameEmpty": "Dê um nome ao papel.", "nameTooLong": "O nome é muito longo (máximo de 40 caracteres)." }, "ListenOnly": "Apenas ouvir", "FullControl": "Controle total (todos os sons)", "Assign": "Escolher os papéis deste jogador", "NoRoles": "Ainda não há papéis. Crie alguns com Gerenciar papéis.", "NoneAssigned": "sem papel ainda",
-      "Mode": { "listen": "Escuta", "control": "Controle total", "roles": "Papéis" } },
+    "Roles": {
+      "Manage": "Gerenciar papéis",
+      "ManagerTitle": "Papéis",
+      "Offline": "Conecte-se ao Audio Forge para gerenciar os papéis.",
+      "Name": "Nome",
+      "WholeLayer": "Camada inteira",
+      "WholeLayerHint": "Também cobre categorias adicionadas depois.",
+      "Libraries": "Bibliotecas",
+      "LibrariesHint": "Todas as categorias da biblioteca. As categorias só funcionam enquanto a biblioteca está ativa.",
+      "NoLibraries": "Nenhuma biblioteca.",
+      "Categories": "Categorias",
+      "Search": "Buscar categorias",
+      "NoCategories": "Nada encontrado.",
+      "Selected": "{n} selecionadas",
+      "New": "Novo papel",
+      "Edit": "Editar",
+      "Delete": "Excluir",
+      "DeleteConfirm": "Excluir o papel {name}? Os jogadores que o têm o perdem.",
+      "Save": "Salvar",
+      "Cancel": "Cancelar",
+      "NoRolesYet": "Ainda não há papéis.",
+      "LoadFailed": "Não foi possível carregar os papéis.",
+      "Saved": "Papel salvo",
+      "Summary": {
+        "Libraries": "{n} bibliotecas",
+        "Categories": "{n} categorias",
+        "Empty": "Nada selecionado"
+      },
+      "Errors": {
+        "nameEmpty": "Dê um nome ao papel.",
+        "nameTooLong": "O nome é muito longo (máximo de 40 caracteres)."
+      },
+      "ListenOnly": "Apenas ouvir",
+      "FullControl": "Controle total (todos os sons)",
+      "Assign": "Escolher os papéis deste jogador",
+      "NoRoles": "Ainda não há papéis. Crie alguns com Gerenciar papéis.",
+      "NoneAssigned": "sem papel ainda",
+      "Mode": {
+        "listen": "Escuta",
+        "control": "Controle total",
+        "roles": "Papéis"
+      }
+    },
     "Keybinding": {
       "Panel": "Mostrar ou ocultar o painel do Audio Forge"
     }

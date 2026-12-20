@@ -54,6 +54,10 @@ export class AudioForgeClient extends EventTarget {
     return `http://${this.#cfg.host}:${this.#cfg.port}`;
   }
 
+  get hasApiKey() {
+    return this.#cfg.apiKey.length > 0;
+  }
+
   configure({ host, port, apiKey }) {
     const next = { host: host || "localhost", port: Number(port) || 8329, apiKey: apiKey || "" };
     const changed = JSON.stringify(next) !== JSON.stringify(this.#cfg);

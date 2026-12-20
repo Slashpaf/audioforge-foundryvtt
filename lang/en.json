@@ -1,58 +1,235 @@
 {
   "AUDIOFORGE": {
     "Title": "Audio Forge",
-    "Panel": { "Open": "Open Audio Forge", "Offline": "Audio Forge is not connected", "Connected": "Connected",
-      "Connecting": "Connecting…", "MixedContent": "Blocked: this page is served over HTTPS, so the browser will not allow a connection to a remote Audio Forge. Use http:// for Foundry or run Audio Forge on this computer.",
-      "Music": "Music", "Ambiance": "Ambiance", "Echoes": "Echoes", "SavedStates": "Saved states", "Library": "Library", "Libraries": "Libraries", "CategoryVolume": "Volume of this category",
-      "StopAll": "Stop all", "Play": "Play", "Pause": "Pause", "Stop": "Stop", "Next": "Next track",
-      "ApplyScene": "Apply scene audio", "NoStates": "No saved states", "NoEchoes": "No echoes in this library", "GetAudioForge": "Download Audio Forge" },
+    "Panel": {
+      "Open": "Open Audio Forge",
+      "Offline": "Audio Forge is not connected",
+      "Connected": "Connected",
+      "Connecting": "Connecting…",
+      "MixedContent": "Blocked: this page is served over HTTPS, so the browser will not allow a connection to a remote Audio Forge. Use http:// for Foundry or run Audio Forge on this computer.",
+      "Music": "Music",
+      "Ambiance": "Ambiance",
+      "Echoes": "Echoes",
+      "SavedStates": "Saved states",
+      "Library": "Library",
+      "Libraries": "Libraries",
+      "CategoryVolume": "Volume of this category",
+      "StopAll": "Stop all",
+      "Play": "Play",
+      "Pause": "Pause",
+      "Stop": "Stop",
+      "Next": "Next track",
+      "ApplyScene": "Apply scene audio",
+      "NoStates": "No saved states",
+      "NoEchoes": "No echoes in this library",
+      "GetAudioForge": "Download Audio Forge",
+      "OriginHint": "Not connecting? Make sure the Local API is enabled in Audio Forge, then either add {origin} to Settings > Local API > Allowed origins or enter an API key in module settings (enable Allow LAN access in Audio Forge to show the key)."
+    },
     "Settings": {
-      "Host": { "Name": "Audio Forge host", "Hint": "Where Audio Forge runs, as seen from this browser. Usually localhost." },
-      "Port": { "Name": "Local API port", "Hint": "Audio Forge: Settings > Local API. Default 8329." },
-      "ApiKey": { "Name": "API key", "Hint": "Only needed when Audio Forge is on another machine. The Local API is plain HTTP, so use a trusted network." },
-      "RoomsServer": { "Name": "Rooms server", "Hint": "Where Audio Forge opens online rooms. Leave the default unless you run your own server. A server that is not HTTPS only works if Foundry is opened over plain http on the same network." },
-      "RoomAutoOpen": { "Name": "Open the online room while players are connected", "Hint": "GM only. Opens an online room when the first player connects and closes it a minute after the last one leaves, unless someone else is still in the room. A room you open yourself is never closed for you. Turn off to open and close it yourself." },
-      "RoomAutoJoin": { "Name": "Join the room automatically", "Hint": "Start listening as soon as the GM opens an online room." },
-      "AutoScene": { "Name": "Apply scene audio on activation", "Hint": "When a scene is activated, run the audio profile configured for it." },
-      "AutoCombat": { "Name": "Apply combat audio", "Hint": "Run the combat start and combat end profiles below." },
-      "CombatStart": { "Name": "Combat start audio", "Label": "Configure" },
-      "CombatEnd": { "Name": "Combat end audio", "Label": "Configure" }
+      "Host": {
+        "Name": "Audio Forge host",
+        "Hint": "Where Audio Forge runs, as seen from this browser. Usually localhost."
+      },
+      "Port": {
+        "Name": "Local API port",
+        "Hint": "Audio Forge: Settings > Local API. Default 8329."
+      },
+      "ApiKey": {
+        "Name": "API key",
+        "Hint": "Enter an Audio Forge API key (or scoped token), or add this Foundry origin to Audio Forge > Settings > Local API > Allowed origins. The API key is shown when Allow LAN access is enabled in Audio Forge."
+      },
+      "RoomsServer": {
+        "Name": "Rooms server",
+        "Hint": "Where Audio Forge opens online rooms. Leave the default unless you run your own server. A server that is not HTTPS only works if Foundry is opened over plain http on the same network."
+      },
+      "RoomAutoOpen": {
+        "Name": "Open the online room while players are connected",
+        "Hint": "GM only. Opens an online room when the first player connects and closes it a minute after the last one leaves, unless someone else is still in the room. A room you open yourself is never closed for you. Turn off to open and close it yourself."
+      },
+      "RoomAutoJoin": {
+        "Name": "Join the room automatically",
+        "Hint": "Start listening as soon as the GM opens an online room."
+      },
+      "AutoScene": {
+        "Name": "Apply scene audio on activation",
+        "Hint": "When a scene is activated, run the audio profile configured for it."
+      },
+      "AutoCombat": {
+        "Name": "Apply combat audio",
+        "Hint": "Run the combat start and combat end profiles below."
+      },
+      "CombatStart": {
+        "Name": "Combat start audio",
+        "Label": "Configure"
+      },
+      "CombatEnd": {
+        "Name": "Combat end audio",
+        "Label": "Configure"
+      }
     },
     "Profile": {
-      "Title": "Audio profile: {name}", "Scene": "Scene audio", "CombatStart": "Combat start", "CombatEnd": "Combat end",
-      "Mode": "What to do", "ModeNone": "Nothing", "ModeState": "Restore a saved state", "ModeCategories": "Pick music and ambiance",
-      "State": "Saved state", "Library": "Switch library first", "KeepLibrary": "Keep current library", "Music": "Music", "NoMusic": "No change",
-      "Ambiance": "Ambiance (hold Ctrl to pick several)", "StopMusic": "Stop music if none is picked",
-      "StopAmbiance": "Stop other ambiance", "StopEchoes": "Stop running echoes", "Save": "Save", "OfflineHint": "Audio Forge is offline, so the lists are empty. Saved choices are kept.",
-      "Test": "Test now", "Saved": "Audio profile saved"
+      "Title": "Audio profile: {name}",
+      "Scene": "Scene audio",
+      "CombatStart": "Combat start",
+      "CombatEnd": "Combat end",
+      "Mode": "What to do",
+      "ModeNone": "Nothing",
+      "ModeState": "Restore a saved state",
+      "ModeCategories": "Pick music and ambiance",
+      "State": "Saved state",
+      "Library": "Switch library first",
+      "KeepLibrary": "Keep current library",
+      "Music": "Music",
+      "NoMusic": "No change",
+      "Ambiance": "Ambiance (hold Ctrl to pick several)",
+      "StopMusic": "Stop music if none is picked",
+      "StopAmbiance": "Stop other ambiance",
+      "StopEchoes": "Stop running echoes",
+      "Save": "Save",
+      "OfflineHint": "Audio Forge is offline, so the lists are empty. Saved choices are kept.",
+      "Test": "Test now",
+      "Saved": "Audio profile saved"
     },
-    "Notify": { "Failed": "Audio Forge: {error}", "Offline": "Audio Forge is not connected.",
-      "EchoScreen": "Audio Forge did not start the echo within 10 seconds. If this keeps happening, try playing it once from the Audio Forge app." },
+    "Notify": {
+      "Failed": "Audio Forge: {error}",
+      "Offline": "Audio Forge is not connected.",
+      "EchoScreen": "Audio Forge did not start the echo within 10 seconds. If this keeps happening, try playing it once from the Audio Forge app."
+    },
     "Room": {
-      "ManagerTitle": "Online room", "PlayerTitle": "Audio Forge room",
+      "ManagerTitle": "Online room",
+      "PlayerTitle": "Audio Forge room",
       "NeedsAudioForge": "Connect to Audio Forge first: the room is opened from the Audio Forge app on this computer.",
-      "Password": "Password", "PasswordOptional": "Optional", "OpenHint": "Players in this world join automatically and hear your Audio Forge output. Nobody needs the link.",
-      "OpenButton": "Open room", "Open": "Room open", "Close": "Close room", "CopyLink": "Copy the room link", "LinkCopied": "Room link copied",
-      "Players": "Players", "Others": "Others in the room", "NoPlayers": "No players in this world.", "Invite": "Connect this player now", "InviteAll": "Connect everyone", "Remove": "Remove from the room",
+      "Password": "Password",
+      "PasswordOptional": "Optional",
+      "OpenHint": "Players in this world join automatically and hear your Audio Forge output. Nobody needs the link.",
+      "OpenButton": "Open room",
+      "Open": "Room open",
+      "Close": "Close room",
+      "CopyLink": "Copy the room link",
+      "LinkCopied": "Room link copied",
+      "Players": "Players",
+      "Others": "Others in the room",
+      "NoPlayers": "No players in this world.",
+      "Invite": "Connect this player now",
+      "InviteAll": "Connect everyone",
+      "Remove": "Remove from the room",
       "WaitingHint": "Players marked as waiting were turned away because the room is full. Remove someone, then connect them.",
-      "Full": "The room is full.", "FullFree": "The room is full. Free rooms have a listener limit. Subscribe to Audio Forge in the app to remove it.",
+      "Full": "The room is full.",
+      "FullFree": "The room is full. Free rooms have a listener limit. Subscribe to Audio Forge in the app to remove it.",
       "RejectedGM": "{name} could not join the Audio Forge room: it is full ({max} listeners).",
       "RejectedGMFree": "{name} could not join the Audio Forge room: it is full ({max} listeners). Subscribe to Audio Forge in the app to remove the limit.",
-      "RejectedPlayer": "The room is full. Your GM can free a slot for you.", "Removed": "The GM removed you from the room.", "JoinError": "Could not join the room. Ask your GM to check the room password.",
-      "State": { "joined": "Listening", "waiting": "Waiting, room full", "removed": "Removed", "error": "Error", "connecting": "Connecting…", "idle": "Not joined", "offline": "Offline" },
-      "Player": { "MixedContent": "This page is secure (HTTPS) but the rooms server {host} is not: your browser blocks the connection. Open Foundry over http, or serve the rooms server over HTTPS.", "Unreachable": "Cannot reach the rooms server {host}. Check the address in Game Settings > Audio Forge > Rooms server and that the server is running.", "idle": "Not joined", "connecting": "Connecting…", "joined": "Listening", "waiting": "Room full", "removed": "Removed", "error": "Error", "closed": "Room closed" },
-      "NoRoom": "Your GM has not opened a room.", "PlayerPromo": "Like what you hear? Audio Forge is free to download.", "Join": "Join the room", "Leave": "Leave the room", "Volume": "Volume", "ClickToListen": "Click to start the audio",
-      "StartAnew": "Start anew", "StartAnewHint": "Forget what you were allowed to do in this room and join again as a new player.", "StartAnewConfirm": "Start anew? The room forgets your earlier access (for example roles) and you join again as a new player. Your GM can grant it again.", "Cancel": "Cancel", "AccessRestored": "Your earlier access in this room was restored.", "Resumed": "Resumed your previous room", "Previous": "Previous room {id}, still available.", "PreviousFor": "About {minutes} min left to resume it.", "ResumeButton": "Resume room", "NewRoomButton": "Start a new room", "GrantControl": "Let this player control Audio Forge", "RevokeControl": "Take away control of Audio Forge", "WhoControls": "Who can control Audio Forge", "ControlOnlyMe": "Only me", "ControlEveryone": "Everyone", "OpenControls": "Open controls", "ControlsTitle": "Audio Forge controls"
+      "RejectedPlayer": "The room is full. Your GM can free a slot for you.",
+      "Removed": "The GM removed you from the room.",
+      "JoinError": "Could not join the room. Ask your GM to check the room password.",
+      "State": {
+        "joined": "Listening",
+        "waiting": "Waiting, room full",
+        "removed": "Removed",
+        "error": "Error",
+        "connecting": "Connecting…",
+        "idle": "Not joined",
+        "offline": "Offline"
+      },
+      "Player": {
+        "MixedContent": "This page is secure (HTTPS) but the rooms server {host} is not: your browser blocks the connection. Open Foundry over http, or serve the rooms server over HTTPS.",
+        "Unreachable": "Cannot reach the rooms server {host}. Check the address in Game Settings > Audio Forge > Rooms server and that the server is running.",
+        "idle": "Not joined",
+        "connecting": "Connecting…",
+        "joined": "Listening",
+        "waiting": "Room full",
+        "removed": "Removed",
+        "error": "Error",
+        "closed": "Room closed"
+      },
+      "NoRoom": "Your GM has not opened a room.",
+      "PlayerPromo": "Like what you hear? Audio Forge is free to download.",
+      "Join": "Join the room",
+      "Leave": "Leave the room",
+      "Volume": "Volume",
+      "ClickToListen": "Click to start the audio",
+      "StartAnew": "Start anew",
+      "StartAnewHint": "Forget what you were allowed to do in this room and join again as a new player.",
+      "StartAnewConfirm": "Start anew? The room forgets your earlier access (for example roles) and you join again as a new player. Your GM can grant it again.",
+      "Cancel": "Cancel",
+      "AccessRestored": "Your earlier access in this room was restored.",
+      "Resumed": "Resumed your previous room",
+      "Previous": "Previous room {id}, still available.",
+      "PreviousFor": "About {minutes} min left to resume it.",
+      "ResumeButton": "Resume room",
+      "NewRoomButton": "Start a new room",
+      "GrantControl": "Let this player control Audio Forge",
+      "RevokeControl": "Take away control of Audio Forge",
+      "WhoControls": "Who can control Audio Forge",
+      "ControlOnlyMe": "Only me",
+      "ControlEveryone": "Everyone",
+      "OpenControls": "Open controls",
+      "ControlsTitle": "Audio Forge controls"
     },
     "Ai": {
-      "Title": "AI Director", "Enable": "Start the AI Director", "Disable": "Stop the AI Director", "MicLive": "Your microphone is being sent to Audio Forge",
-      "Source": "Listen to", "SourceMic": "My microphone (call)", "SourceDevice": "Audio Forge's input device",
-      "NotUnlocked": "The AI Director is not unlocked in Audio Forge.", "NoModels": "Finish the AI Director setup in Audio Forge first.",
-      "Log": "What it understood", "LogEmpty": "Nothing yet",
-      "State": { "idle": "Off", "activating": "Starting…", "listening": "Listening", "processing": "Thinking…", "paused": "Paused" }
+      "Title": "AI Director",
+      "Enable": "Start the AI Director",
+      "Disable": "Stop the AI Director",
+      "MicLive": "Your microphone is being sent to Audio Forge",
+      "Source": "Listen to",
+      "SourceMic": "My microphone (call)",
+      "SourceDevice": "Audio Forge's input device",
+      "NotUnlocked": "The AI Director is not unlocked in Audio Forge.",
+      "NoModels": "Finish the AI Director setup in Audio Forge first.",
+      "Log": "What it understood",
+      "LogEmpty": "Nothing yet",
+      "State": {
+        "idle": "Off",
+        "activating": "Starting…",
+        "listening": "Listening",
+        "processing": "Thinking…",
+        "paused": "Paused"
+      }
     },
-    "Roles": { "Manage": "Manage roles", "ManagerTitle": "Roles", "Offline": "Connect to Audio Forge to manage roles.", "Name": "Name", "WholeLayer": "Whole layer", "WholeLayerHint": "Also covers categories added later.", "Libraries": "Libraries", "LibrariesHint": "Every category of the library. Categories only work while their library is active.", "NoLibraries": "No libraries.", "Categories": "Categories", "Search": "Search categories", "NoCategories": "Nothing matches.", "Selected": "{n} selected", "New": "New role", "Edit": "Edit", "Delete": "Delete", "DeleteConfirm": "Delete the role {name}? Players who have it lose it.", "Save": "Save", "Cancel": "Cancel", "NoRolesYet": "No roles yet.", "LoadFailed": "Could not load the roles.", "Saved": "Role saved", "Summary": { "Libraries": "{n} libraries", "Categories": "{n} categories", "Empty": "Nothing selected" }, "Errors": { "nameEmpty": "Give the role a name.", "nameTooLong": "The name is too long (40 characters at most)." }, "ListenOnly": "Listen only", "FullControl": "Full control (all sounds)", "Assign": "Choose roles for this player", "NoRoles": "No roles yet. Create some with Manage roles.", "NoneAssigned": "no role yet",
-      "Mode": { "listen": "Listens", "control": "Full control", "roles": "Roles" } },
-    "Keybinding": { "Panel": "Toggle Audio Forge panel" }
+    "Roles": {
+      "Manage": "Manage roles",
+      "ManagerTitle": "Roles",
+      "Offline": "Connect to Audio Forge to manage roles.",
+      "Name": "Name",
+      "WholeLayer": "Whole layer",
+      "WholeLayerHint": "Also covers categories added later.",
+      "Libraries": "Libraries",
+      "LibrariesHint": "Every category of the library. Categories only work while their library is active.",
+      "NoLibraries": "No libraries.",
+      "Categories": "Categories",
+      "Search": "Search categories",
+      "NoCategories": "Nothing matches.",
+      "Selected": "{n} selected",
+      "New": "New role",
+      "Edit": "Edit",
+      "Delete": "Delete",
+      "DeleteConfirm": "Delete the role {name}? Players who have it lose it.",
+      "Save": "Save",
+      "Cancel": "Cancel",
+      "NoRolesYet": "No roles yet.",
+      "LoadFailed": "Could not load the roles.",
+      "Saved": "Role saved",
+      "Summary": {
+        "Libraries": "{n} libraries",
+        "Categories": "{n} categories",
+        "Empty": "Nothing selected"
+      },
+      "Errors": {
+        "nameEmpty": "Give the role a name.",
+        "nameTooLong": "The name is too long (40 characters at most)."
+      },
+      "ListenOnly": "Listen only",
+      "FullControl": "Full control (all sounds)",
+      "Assign": "Choose roles for this player",
+      "NoRoles": "No roles yet. Create some with Manage roles.",
+      "NoneAssigned": "no role yet",
+      "Mode": {
+        "listen": "Listens",
+        "control": "Full control",
+        "roles": "Roles"
+      }
+    },
+    "Keybinding": {
+      "Panel": "Toggle Audio Forge panel"
+    }
   }
 }
