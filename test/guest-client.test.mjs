@@ -140,6 +140,18 @@ test("being removed by the host is final", async () => {
   done(c, wss);
 });
 
+test("4403 Origin not allowed reports forbidden error instead of kicked", async () => {
+  const wss = await new Promise((resolve) => {
+    const s = new WebSocketServer({ port: 0, path: "/ws" }, () => resolve(s));
+    s.on("connection", (ws) => ws.close(4403, "Origin not allowed"));
+  });
+  const c = new RoomGuestClient();
+  const failed = statusIs(c, "error");
+  c.join({ baseUrl: base(wss), roomId: "ROOM", username: "Aria" });
+  assert.equal((await failed).reason, "forbidden");
+  done(c, wss);
+});
+
 test("a dropped connection reconnects and a wrong password is reported", async () => {
   let n = 0;
   const wss = await startServer((ws) => {

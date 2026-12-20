@@ -23,6 +23,7 @@ const FATAL = {
   room_full: "waiting",
   guest_limit_reached: "waiting",
   kicked: "removed",
+  forbidden: "error",
   invalid_room_password: "error",
   room_not_found: "closed",
 };
@@ -235,7 +236,11 @@ export class RoomGuestClient extends EventTarget {
         return;
       }
       if (!this.#wanted) return; // an "error" message already settled the status
-      const reason = CLOSE_CODES[ev.code] ?? (typeof ev.reason === "string" ? ev.reason : "");
+      const closeReason = typeof ev.reason === "string" ? ev.reason : "";
+      const reason =
+        ev.code === 4403 && /origin|forbidden/i.test(closeReason)
+          ? "forbidden"
+          : (CLOSE_CODES[ev.code] ?? closeReason);
       if (this.#fail(FATAL[reason] ? reason : null)) return;
       this.#retry();
     };
