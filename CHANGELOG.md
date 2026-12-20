@@ -5,8 +5,11 @@ All notable changes to this module. Versions follow `module.json`; each release 
 ## 0.3.1 - 2026-12-20
 
 - Online rooms: added Opus stream decoding (`batch16`, `seq16`, and raw) via WebCodecs `AudioDecoder` with smooth packet-loss concealment, while keeping legacy PCM16 support.
+- Online rooms: added a lazy-loaded WASM `opus-decoder` fallback so Opus works on plain HTTP LAN origins where WebCodecs is disabled by browsers.
 - Online rooms: added `?room=<roomId>` to the guest WebSocket URL so players connect to the right shard on multi-worker servers.
 - Online rooms: passed `iconToken` from `control.snapshot` when fetching category icons for controlling players.
+- Online rooms: reported rejected `4403` origins as a connection error instead of "Removed", and fell back to `https://rooms.audioforge.app` when the Rooms server field is left blank.
+- Control panel: when disconnected without an API key, the GM sees a setup hint with Foundry's origin for Audio Forge's **Allowed origins** setting (or API key setup).
 
 ## 0.3.0 - 2026-11-20
 
